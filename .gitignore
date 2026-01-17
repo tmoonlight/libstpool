@@ -1,0 +1,26 @@
+# Build artifacts
+*.o
+*.a
+*.so
+*.obj
+.obj/
+
+# Generated Makefile and config
+Makefile
+complier.mk
+features.mk
+os/ospx_config.h
+
+# Test files
+.test
+.test.c
+
+# Examples executables
+examples/demo
+examples/demo-pri
+examples/demo-sche
+examples/demo-group
+examples/demo-overload
+
+# C++ examples executables
+examples-c++/demo

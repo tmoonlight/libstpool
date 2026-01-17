@@ -142,43 +142,28 @@ OSPX_gettimeofday(struct timeval *tv, struct timezone *tz)
 	return 0;
 }
 #else
-static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
-
+/**
+ * Use GCC built-in atomic operations for proper memory barriers.
+ * This is essential for ARM architectures (including Apple M1/M2) which have
+ * weaker memory ordering compared to x86. The __sync_* builtins provide
+ * full memory barriers ensuring proper visibility across threads.
+ */
 EXPORT long  
 OSPX_interlocked_increase(long volatile *target) 
 {
-	long lorg;
-	
-	pthread_mutex_lock(&g_lock);
-	lorg =  ++ *target;
-	pthread_mutex_unlock(&g_lock);
-
-	return lorg;
+	return __sync_add_and_fetch(target, 1);
 }
 
 EXPORT long  
 OSPX_interlocked_decrease(long volatile *target) 
 {
-	long lorg;
-	
-	pthread_mutex_lock(&g_lock);
-	lorg = -- *target;
-	pthread_mutex_unlock(&g_lock);
-
-	return lorg;
+	return __sync_sub_and_fetch(target, 1);
 }
 
 EXPORT long 
 OSPX_interlocked_add(long volatile *target, long value)
 {
-	long lorg;
-
-	pthread_mutex_lock(&g_lock);
-	lorg = *target;
-	*target += value;
-	pthread_mutex_unlock(&g_lock);
-	
-	return lorg;
+	return __sync_fetch_and_add(target, value);
 }
 
 #endif
