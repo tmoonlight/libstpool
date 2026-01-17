@@ -9,7 +9,9 @@
 Makefile
 complier.mk
 features.mk
-os/ospx_config.h
+
+# CodeQL temporary files
+_codeql*
 
 # Test files
 .test
